@@ -26,6 +26,7 @@ class User extends Authenticatable
         'is_skm_active',
         'is_aduan_active',
         'is_surat_active',
+        'is_usulan_active',
     ];
 
     protected $hidden = [
@@ -47,6 +48,7 @@ class User extends Authenticatable
             'is_skm_active' => 'boolean',
             'is_aduan_active' => 'boolean',
             'is_surat_active' => 'boolean',
+            'is_usulan_active' => 'boolean',
         ];
     }
 

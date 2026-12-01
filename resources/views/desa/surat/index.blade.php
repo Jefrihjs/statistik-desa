@@ -13,10 +13,28 @@
          x-data="{
             tab: 'permohonan',
             modalTambah: false,
+            editItem: null,
             newSyarats: [
                 { nama: 'Fotokopi Kartu Keluarga (KK)', tipe: 'file', wajib: true },
                 { nama: 'Fotokopi Kartu Tanda Penduduk (KTP)', tipe: 'file', wajib: true }
-            ]
+            ],
+            openEdit(item) {
+                this.modalTambah = false;
+                this.editItem = {
+                    id: item.id,
+                    nama_layanan: item.nama_layanan,
+                    kode_surat: item.kode_surat || '',
+                    catatan: item.catatan || '',
+                    syarats: (item.syarats && item.syarats.length > 0)
+                        ? item.syarats.map(s => ({
+                            nama: s.nama_syarat,
+                            tipe: s.tipe_input,
+                            wajib: Boolean(s.is_wajib)
+                        }))
+                        : [{ nama: '', tipe: 'file', wajib: true }]
+                };
+                window.scrollTo({ top: 220, behavior: 'smooth' });
+            }
          }">
         <div class="max-w-7xl mx-auto">
 
@@ -51,6 +69,17 @@
             @if(session('success'))
                 <div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                     ✅ {{ session('success') }}
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                    <p class="font-bold mb-1">Periksa kembali isian form:</p>
+                    <ul class="list-disc pl-5">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
 
@@ -181,7 +210,7 @@
                     <div>
                         <h2 class="text-base font-black text-slate-800 theme-text-main uppercase">Katalog Jenis Surat Desa</h2>
                         <p class="text-xs text-slate-500 theme-text-sub mt-0.5">
-                            Tambah jenis surat baru atau sesuaikan syarat upload dokumen untuk masing-masing layanan surat.
+                            Tambah jenis surat baru, edit rincian syarat yang ada, atau nonaktifkan layanan surat.
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">
@@ -192,13 +221,14 @@
                                 📥 Tambah Template Default
                             </button>
                         </form>
-                        <button type="button" @click="modalTambah = true"
+                        <button type="button" @click="editItem = null; modalTambah = true"
                                 class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
                             + Tambah Jenis Surat Baru
                         </button>
                     </div>
                 </div>
 
+                <!-- Form Tambah Jenis Surat Baru -->
                 <div x-show="modalTambah" x-transition class="bg-white theme-bg-card rounded-3xl border-2 border-emerald-500 p-6 shadow-md">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 theme-border mb-4">
                         <h3 class="text-sm font-black uppercase text-emerald-500">Tambah Layanan Surat Baru</h3>
@@ -268,13 +298,95 @@
                     </form>
                 </div>
 
+                <!-- Form Edit Jenis Surat & Syarat yang Sudah Ada -->
+                <template x-if="editItem">
+                    <div class="bg-white theme-bg-card rounded-3xl border-2 border-amber-500 p-6 shadow-md">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 theme-border mb-4">
+                            <h3 class="text-sm font-black uppercase text-amber-500">
+                                ✏️ Edit Layanan Surat: <span x-text="editItem.nama_layanan"></span>
+                            </h3>
+                            <button type="button" @click="editItem = null" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕ Batal</button>
+                        </div>
+
+                        <form :action="'{{ url('/desa/surat/jenis') }}/' + editItem.id" method="POST" class="space-y-4">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Nama Layanan Surat *</label>
+                                    <input type="text" name="nama_layanan" x-model="editItem.nama_layanan" required
+                                           class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3.5 py-2 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Kode Klasifikasi (Opsional)</label>
+                                    <input type="text" name="kode_surat" x-model="editItem.kode_surat"
+                                           class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3.5 py-2 text-xs">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Catatan / Masa Berlaku (Opsional)</label>
+                                <input type="text" name="catatan" x-model="editItem.catatan"
+                                       class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3.5 py-2 text-xs">
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <label class="text-xs font-bold text-slate-700 theme-text-main">Daftar Syarat Dokumen *</label>
+                                    <button type="button"
+                                            @click="editItem.syarats.push({ nama: '', tipe: 'file', wajib: true })"
+                                            class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">
+                                        + Tambah Baris Syarat
+                                    </button>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <template x-for="(s, idx) in editItem.syarats" :key="idx">
+                                        <div class="flex flex-col sm:flex-row gap-2 items-center bg-slate-50 dark:bg-slate-900/30 p-2.5 rounded-xl border border-slate-200 theme-border">
+                                            <input type="text" name="syarat_nama[]" x-model="s.nama" required
+                                                   placeholder="Nama syarat..."
+                                                   class="flex-1 w-full rounded-lg border border-slate-300 theme-border theme-bg-main theme-text-main px-3 py-1.5 text-xs">
+                                            <select name="syarat_tipe[]" x-model="s.tipe"
+                                                    class="rounded-lg border border-slate-300 theme-border theme-bg-main theme-text-main px-2.5 py-1.5 text-xs">
+                                                <option value="file">Upload File (JPG/PDF)</option>
+                                                <option value="info_fisik">Syarat Fisik / Info Saja</option>
+                                            </select>
+                                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 theme-text-main px-2">
+                                                <input type="checkbox" :name="'syarat_wajib[' + idx + ']'" value="1" x-model="s.wajib">
+                                                Wajib
+                                            </label>
+                                            <button type="button" x-show="editItem.syarats.length > 1" @click="editItem.syarats.splice(idx, 1)"
+                                                    class="text-rose-500 text-xs font-bold px-2">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-end gap-2 pt-2">
+                                <button type="button" @click="editItem = null"
+                                        class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                                    Batal
+                                </button>
+                                <button type="submit"
+                                        class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </template>
+
+                <!-- Grid Daftar Layanan Surat -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($jenisSurats as $jenis)
                         <div class="bg-white theme-bg-card rounded-2xl border border-slate-200 theme-border p-5 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-start justify-between gap-2">
                                     <h3 class="text-sm font-black text-slate-800 theme-text-main uppercase">{{ $jenis->nama_layanan }}</h3>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $jenis->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }}">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 {{ $jenis->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600' }}">
                                         {{ $jenis->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </div>
@@ -299,13 +411,20 @@
                             </div>
 
                             <div class="mt-4 pt-3 border-t border-slate-100 theme-border flex items-center justify-between gap-2">
-                                <form action="{{ route('desa.surat.jenis.toggle', $jenis->id) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
-                                        {{ $jenis->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                <div class="flex items-center gap-3">
+                                    <button type="button"
+                                            @click="openEdit(@js($jenis))"
+                                            class="text-xs font-bold text-amber-500 hover:underline cursor-pointer">
+                                        ✏️ Edit
                                     </button>
-                                </form>
+                                    <form action="{{ route('desa.surat.jenis.toggle', $jenis->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
+                                            {{ $jenis->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                </div>
                                 <form action="{{ route('desa.surat.jenis.destroy', $jenis->id) }}" method="POST"
                                       onsubmit="return confirm('Hapus layanan surat ini?')">
                                     @csrf

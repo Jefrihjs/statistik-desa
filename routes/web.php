@@ -156,6 +156,10 @@ Route::middleware(['auth', 'role:desa'])->prefix('desa')->name('desa.')->group(f
     Route::patch('/surat/jenis/{id}/toggle', [\App\Http\Controllers\Desa\SuratDesaController::class, 'toggleJenis'])->name('surat.jenis.toggle');
     Route::delete('/surat/jenis/{id}', [\App\Http\Controllers\Desa\SuratDesaController::class, 'destroyJenis'])->name('surat.jenis.destroy');
     Route::post('/surat/jenis/import-default', [\App\Http\Controllers\Desa\SuratDesaController::class, 'importDefault'])->name('surat.jenis.import-default');
+    // --- FITUR USULAN DESA (PARTISIPASI WARGA) ---
+    Route::get('/usulan', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'index'])->name('usulan.index');
+    Route::post('/usulan/{id}/status', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'updateStatus'])->name('usulan.update-status');
+    Route::delete('/usulan/{id}', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'destroy'])->name('usulan.destroy');
 });
 
 // ==========================================
@@ -208,5 +212,11 @@ Route::get('/surat/{slug}', [\App\Http\Controllers\Public\SuratPublicController:
 Route::post('/surat/{slug}', [\App\Http\Controllers\Public\SuratPublicController::class, 'store'])->name('public.surat.store');
 Route::get('/surat/{slug}/selesai/{kode}', [\App\Http\Controllers\Public\SuratPublicController::class, 'success'])->name('public.surat.success');
 Route::get('/surat/{slug}/lacak', [\App\Http\Controllers\Public\SuratPublicController::class, 'tracking'])->name('public.surat.tracking');
+
+
+// --- Usulan Desa / Ruang Partisipasi Warga Publik ---
+Route::get('/usulan/{slug}', [\App\Http\Controllers\Public\UsulanPublicController::class, 'index'])->name('public.usulan.index');
+Route::post('/usulan/{slug}', [\App\Http\Controllers\Public\UsulanPublicController::class, 'store'])->name('public.usulan.store');
+Route::post('/usulan/{slug}/{id}/dukung', [\App\Http\Controllers\Public\UsulanPublicController::class, 'dukung'])->name('public.usulan.dukung');
 
 require __DIR__.'/auth.php';

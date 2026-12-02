@@ -29,26 +29,26 @@
 
     <div class="max-w-5xl mx-auto py-8 px-4"
          x-data="{
-        pdpScrolled: false,
-        pdpCountdown: 5,
-        pdpChecked: false,
-        init() {
-            const timer = setInterval(() => {
-                if (this.pdpCountdown > 0) {
-                    this.pdpCountdown--;
-                } else {
-                    clearInterval(timer);
+            pdpScrolled: false,
+            pdpCountdown: 5,
+            pdpChecked: false,
+            init() {
+                const timer = setInterval(() => {
+                    if (this.pdpCountdown > 0) {
+                        this.pdpCountdown--;
+                    } else {
+                        clearInterval(timer);
+                    }
+                }, 1000);
+            },
+            checkPdpScroll(el) {
+                if (el.scrollTop + el.clientHeight >= el.scrollHeight - 8) {
+                    this.pdpScrolled = true;
                 }
-            }, 1000);
-        },
-        checkPdpScroll(el) {
-            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 8) {
-                this.pdpScrolled = true;
-            }
-        },
-        get canSubmitSurat() {
-            return this.pdpScrolled && this.pdpCountdown === 0 && this.pdpChecked;
-        },
+            },
+            get canSubmitSurat() {
+                return this.pdpScrolled && this.pdpCountdown === 0 && this.pdpChecked;
+            },
             jenisList: @js($jenisJson),
             selectedId: '{{ old('jenis_surat_id', '') }}',
             get selectedJenis() {
@@ -232,10 +232,57 @@
                 </div>
             </div>
 
+            <!-- KOTAK PERSETUJUAN EKSPLISIT UU PDP -->
+            <div class="mt-6 rounded-3xl bg-white border border-amber-300 p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-black uppercase tracking-wider text-amber-800">
+                        🛡️ Pemberitahuan & Persetujuan Data Pribadi (UU PDP)
+                    </span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                          :class="(pdpScrolled && pdpCountdown === 0) ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'">
+                        <template x-if="!pdpScrolled || pdpCountdown > 0">
+                            <span x-text="(!pdpScrolled ? 'Scroll ke bawah' : 'Siap') + (pdpCountdown > 0 ? ' (' + pdpCountdown + 'd)' : '')"></span>
+                        </template>
+                        <template x-if="pdpScrolled && pdpCountdown === 0">
+                            <span>✓ Syarat baca terpenuhi</span>
+                        </template>
+                    </span>
+                </div>
+
+                <div @scroll="checkPdpScroll($event.target)"
+                     class="max-h-32 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-2">
+                    <p>
+                        Sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, Pemerintah {{ $desa->nama_desa }} selaku Pengendali Data Pribadi menyampaikan pemberitahuan berikut:
+                    </p>
+                    <ol class="list-decimal pl-4 space-y-1">
+                        <li><strong>Data yang Dikumpulkan:</strong> Nama Lengkap, NIK, Nomor HP/WhatsApp, Email, Alamat, Keperluan Surat, serta berkas persyaratan digital (scan/foto KTP, KK, dan dokumen pendukung lainnya).</li>
+                        <li><strong>Tujuan Pemrosesan:</strong> Verifikasi identitas pemohon, pemeriksaan kelengkapan administrasi, dan penerbitan surat keterangan resmi oleh Pemerintah {{ $desa->nama_desa }}.</li>
+                        <li><strong>Kerahasiaan & Akses:</strong> Seluruh data dan dokumen yang diunggah bersifat rahasia, tidak dipublikasikan ke umum, dan hanya diakses oleh petugas pelayanan resmi Pemerintah {{ $desa->nama_desa }}.</li>
+                        <li><strong>Hak Subjek Data:</strong> Anda berhak memperoleh informasi, memperbaiki, atau meminta penghapusan data pribadi Anda melalui kantor Pemerintah {{ $desa->nama_desa }}.</li>
+                    </ol>
+                    <p class="text-emerald-700 font-semibold pt-1">
+                        — Akhir pernyataan pemberitahuan data pribadi —
+                    </p>
+                </div>
+
+                <label class="flex items-start gap-2.5 text-xs leading-snug select-none"
+                       :class="(pdpScrolled && pdpCountdown === 0) ? 'text-slate-700 cursor-pointer' : 'text-slate-400 cursor-not-allowed'">
+                    <input type="checkbox" name="pdp_consent" value="1"
+                           x-model="pdpChecked"
+                           :disabled="!pdpScrolled || pdpCountdown > 0"
+                           class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 disabled:opacity-40">
+                    <span>
+                        Saya telah membaca seluruh pemberitahuan di atas dan memberikan <strong>persetujuan eksplisit</strong> kepada Pemerintah {{ $desa->nama_desa }} untuk memproses data serta dokumen pribadi saya sesuai tujuan layanan surat ini.
+                    </span>
+                </label>
+            </div>
+
             <div class="mt-6 flex items-center gap-3">
                 <button type="submit"
-                        class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition cursor-pointer">
-                    📎 Kirim Permohonan
+                        :disabled="!canSubmitSurat"
+                        :class="canSubmitSurat ? 'bg-emerald-800 hover:bg-emerald-700 text-white cursor-pointer' : 'bg-slate-300 text-slate-500 cursor-not-allowed'"
+                        class="flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm shadow-md transition">
+                    <span x-text="pdpCountdown > 0 ? 'Tunggu ' + pdpCountdown + ' detik...' : (!pdpScrolled ? 'Scroll Persetujuan PDP Dulu' : '📎 Kirim Permohonan')"></span>
                 </button>
                 <a href="{{ route('public.surat.create', $slugDesa) }}"
                    class="py-3.5 px-6 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-sm transition">

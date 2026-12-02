@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Desa;
+use App\Models\PetaLayer;
 use App\Models\PetaLokasi;
 use App\Models\PetaWilayah;
 use App\Models\UsulanDesa;
@@ -12,7 +13,7 @@ class PetaPublicController extends Controller
 {
     public function index(string $slug)
     {
-        $desa = Desa::where('slug', $slug)->orWhere('id', $slug)->firstOrFail();
+        $desa = Desa::where('slug', $slug)->orWhere('id',$slug)->firstOrFail();
 
         $wilayah = PetaWilayah::firstOrCreate(
             ['desa_id' => $desa->id],
@@ -24,13 +25,30 @@ class PetaPublicController extends Controller
             ]
         );
 
-        $kategoris = PetaLokasi::kategoriList();
+        $kategoris = PetaLokasi::kategoriList();$jenisLayers = PetaLayer::jenisList();
 
-        $lokasis = PetaLokasi::where('desa_id', $desa->id)
+        $layers = PetaLayer::where('desa_id',$desa->id)
+            ->where('is_active', true)
+            ->orderByRaw("FIELD(jenis_layer, 'desa', 'dusun', 'rt', 'lahan', 'jalan', 'lainnya')")
+            ->get()
+            ->map(function ($l) use ($jenisLayers) {
+                return [
+                    'id' => $l->id,
+                    'nama_layer' => $l->nama_layer,
+                    'jenis_layer' => $l->jenis_layer,
+                    'jenis_label' => $jenisLayers[$l->jenis_layer] ?? $l->jenis_layer,
+                    'deskripsi' => $l->deskripsi,
+                    'warna' => $l->warna,
+                    'opacity' => (float) $l->opacity,
+                    'geojson' => $l->geojson_data,
+                ];
+            })->values();
+
+        $lokasis = PetaLokasi::where('desa_id',$desa->id)
             ->where('is_active', true)
             ->get()
             ->map(function ($item) use ($kategoris) {
-                $kat = $kategoris[$item->kategori] ?? ['label' => $item->kategori, 'icon' => '📍', 'color' => '#059669'];
+                $kat =$kategoris[$item->kategori] ?? ['label' =>$item->kategori, 'icon' => '📍', 'color' => '#059669'];
                 return [
                     'id' => $item->id,
                     'nama_lokasi' => $item->nama_lokasi,
@@ -46,8 +64,7 @@ class PetaPublicController extends Controller
                 ];
             })->values();
 
-        // Integrasi otomatis titik lokasi dari Usulan Desa yang sudah disetujui tayang
-        $usulans = UsulanDesa::where('desa_id', $desa->id)
+        $usulans = UsulanDesa::where('desa_id',$desa->id)
             ->where('is_approved', true)
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
@@ -70,6 +87,6 @@ class PetaPublicController extends Controller
                 ];
             })->values();
 
-        return view('public.peta.index', compact('desa', 'wilayah', 'kategoris', 'lokasis', 'usulans'));
+        return view('public.peta.index', compact('desa', 'wilayah', 'kategoris', 'layers', 'lokasis', 'usulans'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Desa;
 use App\Models\UsulanDesa;
+use App\Models\PetaWilayah;
 use App\Models\UsulanDukungan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,8 @@ class UsulanPublicController extends Controller
             'Pelayanan Publik & Digital',
         ];
 
-        return view('public.usulan.index', compact('desa', 'usulans', 'stats', 'kategoris', 'sort'));
+        $wilayahPeta = PetaWilayah::firstOrCreate(['desa_id' => $desa->id], ['center_lat' => -2.8500000, 'center_lng' => 108.1500000, 'zoom_level' => 14]);
+        return view('public.usulan.index', compact('desa', 'usulans', 'stats', 'kategoris', 'sort', 'wilayahPeta'));
     }
 
     public function store(Request $request, string $slug)
@@ -78,6 +80,8 @@ class UsulanPublicController extends Controller
             'nik' => 'required|digits:16',
             'no_hp' => 'required|string|max:25',
             'lokasi_dusun' => 'required|string|max:255',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'kategori' => 'required|string|max:100',
             'judul' => 'required|string|max:255',
             'deskripsi' => 'required|string|max:3000',
@@ -103,6 +107,8 @@ class UsulanPublicController extends Controller
                 'nik' => $validated['nik'],
                 'no_hp' => $validated['no_hp'],
                 'lokasi_dusun' => $validated['lokasi_dusun'],
+                'latitude' => $validated['latitude'] ?? null,
+                'longitude' => $validated['longitude'] ?? null,
                 'kategori' => $validated['kategori'],
                 'judul' => $validated['judul'],
                 'deskripsi' => $validated['deskripsi'],

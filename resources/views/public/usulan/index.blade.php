@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ruang Partisipasi Warga - {{ $desa->nama_desa }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased min-h-screen">
@@ -28,7 +30,35 @@
             dukungChecked: false,
             dukungTimer: null,
 
+                        usulLat: '',
+            usulLng: '',
+            usulMiniMap: null,
+            usulMiniMarker: null,
+            initUsulMap() {
+                this.$nextTick(() => {
+                    const cLat = {{ $wilayahPeta->center_lat ?? -2.85 }};
+                    const cLng = {{ $wilayahPeta->center_lng ?? 108.15 }};
+                    if (!this.usulMiniMap) {
+                        this.usulMiniMap = L.map('usulMiniMap').setView([cLat, cLng], {{ $wilayahPeta->zoom_level ?? 14 }});
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; OpenStreetMap'
+                        }).addTo(this.usulMiniMap);
+
+                        this.usulMiniMap.on('click', (e) => {
+                            this.usulLat = e.latlng.lat.toFixed(7);
+                            this.usulLng = e.latlng.lng.toFixed(7);
+                            if (this.usulMiniMarker) {
+                                this.usulMiniMarker.setLatLng(e.latlng);
+                            } else {
+                                this.usulMiniMarker = L.marker(e.latlng).addTo(this.usulMiniMap);
+                            }
+                        });
+                    }
+                    setTimeout(() => this.usulMiniMap.invalidateSize(), 250);
+                });
+            },
             openUsulModal() {
+                this.initUsulMap();
                 this.modalUsul = true;
                 this.usulScrolled = false;
                 this.usulCountdown = 5;
@@ -350,6 +380,17 @@
                         <label class="block text-xs font-bold text-slate-300 mb-1">Uraian & Alasan Urgensi Usulan *</label>
                         <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kondisi saat ini dan manfaat usulan bagi warga..."
                                   class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"></textarea>
+                    </div>
+
+                                        <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-300">Tandai Titik Lokasi di Peta (Opsional)</label>
+                            <span class="text-[10px] text-emerald-400" x-show="usulLat" x-text="'📍 ' + usulLat + ', ' + usulLng"></span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mb-1.5">Ketuk peta untuk menandai titik lokasi usulan agar tampil di Peta Interaktif Desa.</p>
+                        <div id="usulMiniMap" class="w-full h-40 rounded-xl border border-slate-700 z-10"></div>
+                        <input type="hidden" name="latitude" x-model="usulLat">
+                        <input type="hidden" name="longitude" x-model="usulLng">
                     </div>
 
                     <div>

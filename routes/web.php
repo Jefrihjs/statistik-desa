@@ -160,6 +160,13 @@ Route::middleware(['auth', 'role:desa'])->prefix('desa')->name('desa.')->group(f
     Route::get('/usulan', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'index'])->name('usulan.index');
     Route::post('/usulan/{id}/status', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'updateStatus'])->name('usulan.update-status');
     Route::delete('/usulan/{id}', [\App\Http\Controllers\Desa\UsulanDesaController::class, 'destroy'])->name('usulan.destroy');
+    // --- FITUR PETA INTERAKTIF DESA (WEBGIS) ---
+    Route::get('/peta', [\App\Http\Controllers\Desa\PetaDesaController::class, 'index'])->name('peta.index');
+    Route::post('/peta/wilayah', [\App\Http\Controllers\Desa\PetaDesaController::class, 'updateWilayah'])->name('peta.wilayah.update');
+    Route::post('/peta/lokasi', [\App\Http\Controllers\Desa\PetaDesaController::class, 'storeLokasi'])->name('peta.lokasi.store');
+    Route::put('/peta/lokasi/{id}', [\App\Http\Controllers\Desa\PetaDesaController::class, 'updateLokasi'])->name('peta.lokasi.update');
+    Route::patch('/peta/lokasi/{id}/toggle', [\App\Http\Controllers\Desa\PetaDesaController::class, 'toggleLokasi'])->name('peta.lokasi.toggle');
+    Route::delete('/peta/lokasi/{id}', [\App\Http\Controllers\Desa\PetaDesaController::class, 'destroyLokasi'])->name('peta.lokasi.destroy');
 });
 
 // ==========================================
@@ -218,5 +225,9 @@ Route::get('/surat/{slug}/lacak', [\App\Http\Controllers\Public\SuratPublicContr
 Route::get('/usulan/{slug}', [\App\Http\Controllers\Public\UsulanPublicController::class, 'index'])->name('public.usulan.index');
 Route::post('/usulan/{slug}', [\App\Http\Controllers\Public\UsulanPublicController::class, 'store'])->name('public.usulan.store');
 Route::post('/usulan/{slug}/{id}/dukung', [\App\Http\Controllers\Public\UsulanPublicController::class, 'dukung'])->name('public.usulan.dukung');
+
+
+// --- Peta Interaktif Desa Publik ---
+Route::get('/peta/{slug}', [\App\Http\Controllers\Public\PetaPublicController::class, 'index'])->name('public.peta.index');
 
 require __DIR__.'/auth.php';

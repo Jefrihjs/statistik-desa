@@ -10,6 +10,7 @@
             'aduan' => $users->where('is_aduan_active', true)->count(),
             'surat' => $users->where('is_surat_active', true)->count(),
             'usulan' => $users->where('is_usulan_active', true)->count(),
+            'peta' => $users->where('is_peta_active', true)->count(),
         ];
 
         $modules = [
@@ -54,6 +55,12 @@
                 'label' => 'Usulan',
                 'column' => 'is_usulan_active',
                 'color' => '#22c55e',
+            ],
+            [
+                'key' => 'peta',
+                'label' => 'Peta',
+                'column' => 'is_peta_active',
+                'color' => '#06b6d4',
             ],
         ];
     @endphp
@@ -177,6 +184,10 @@
                 <div class="rounded-[2rem] bg-white theme-bg-card border border-slate-200 theme-border p-5 shadow-sm">
                     <p class="text-[10px] font-black uppercase tracking-widest text-green-500 mb-2">Usulan Aktif</p>
                     <p class="text-2xl font-black text-green-600" id="count-usulan">{{ $modulAktif['usulan'] }}</p>
+                </div>
+                <div class="rounded-[2rem] bg-white theme-bg-card border border-slate-200 theme-border p-5 shadow-sm">
+                    <p class="text-[10px] font-black uppercase tracking-widest text-cyan-500 mb-2">Peta Aktif</p>
+                    <p class="text-2xl font-black text-cyan-600" id="count-peta">{{ $modulAktif['peta'] }}</p>
                 </div>
             </div>
 

@@ -13,6 +13,8 @@ class UsulanDesa extends Model
         'nik',
         'no_hp',
         'lokasi_dusun',
+        'latitude',
+        'longitude',
         'kategori',
         'judul',
         'deskripsi',

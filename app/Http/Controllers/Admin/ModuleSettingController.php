@@ -21,7 +21,7 @@ class ModuleSettingController extends Controller
     public function toggle(Request $request, User $user)
     {
         $validated = $request->validate([
-            'module' => ['required', 'in:statistik,ppid,antikorupsi,skm,aduan,surat,usulan'],
+            'module' => ['required', 'in:statistik,ppid,antikorupsi,skm,aduan,surat,usulan,peta'],
         ]);
 
         $column = match ($validated['module']) {
@@ -32,6 +32,7 @@ class ModuleSettingController extends Controller
             'aduan' => 'is_aduan_active',
             'surat' => 'is_surat_active',
             'usulan' => 'is_usulan_active',
+            'peta' => 'is_peta_active',
         };
 
         $newValue = ! (bool) $user->{$column};

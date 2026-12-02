@@ -48,6 +48,7 @@ class SuratPublicController extends Controller
             'email' => 'nullable|email|max:255',
             'alamat' => 'required|string|max:1000',
             'keperluan' => 'required|string|max:1000',
+            'pdp_consent' => 'accepted',
         ]);
 
         $jenis = JenisSurat::with('syarats')
@@ -76,6 +77,7 @@ class SuratPublicController extends Controller
                 'alamat' => $request->alamat,
                 'keperluan' => $request->keperluan,
                 'status' => 'menunggu',
+                'pdp_agreed_at' => now(),
             ]);
 
             foreach ($jenis->syarats->where('tipe_input', 'file') as $syarat) {

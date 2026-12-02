@@ -19,6 +19,7 @@ class PermohonanSurat extends Model
         'status',
         'catatan_admin',
         'file_surat_jadi',
+        'pdp_agreed_at',
     ];
 
     public function desa()

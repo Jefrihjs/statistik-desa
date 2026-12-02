@@ -29,6 +29,26 @@
 
     <div class="max-w-5xl mx-auto py-8 px-4"
          x-data="{
+        pdpScrolled: false,
+        pdpCountdown: 5,
+        pdpChecked: false,
+        init() {
+            const timer = setInterval(() => {
+                if (this.pdpCountdown > 0) {
+                    this.pdpCountdown--;
+                } else {
+                    clearInterval(timer);
+                }
+            }, 1000);
+        },
+        checkPdpScroll(el) {
+            if (el.scrollTop + el.clientHeight >= el.scrollHeight - 8) {
+                this.pdpScrolled = true;
+            }
+        },
+        get canSubmitSurat() {
+            return this.pdpScrolled && this.pdpCountdown === 0 && this.pdpChecked;
+        },
             jenisList: @js($jenisJson),
             selectedId: '{{ old('jenis_surat_id', '') }}',
             get selectedJenis() {

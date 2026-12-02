@@ -252,13 +252,13 @@
                 <div @scroll="checkPdpScroll($event.target)"
                      class="max-h-32 overflow-y-auto rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 leading-relaxed space-y-2">
                     <p>
-                        Sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, Pemerintah {{ $desa->nama_desa }} selaku Pengendali Data Pribadi menyampaikan pemberitahuan berikut:
+                        Sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }} selaku Pengendali Data Pribadi menyampaikan pemberitahuan berikut:
                     </p>
                     <ol class="list-decimal pl-4 space-y-1">
                         <li><strong>Data yang Dikumpulkan:</strong> Nama Lengkap, NIK, Nomor HP/WhatsApp, Email, Alamat, Keperluan Surat, serta berkas persyaratan digital (scan/foto KTP, KK, dan dokumen pendukung lainnya).</li>
-                        <li><strong>Tujuan Pemrosesan:</strong> Verifikasi identitas pemohon, pemeriksaan kelengkapan administrasi, dan penerbitan surat keterangan resmi oleh Pemerintah {{ $desa->nama_desa }}.</li>
-                        <li><strong>Kerahasiaan & Akses:</strong> Seluruh data dan dokumen yang diunggah bersifat rahasia, tidak dipublikasikan ke umum, dan hanya diakses oleh petugas pelayanan resmi Pemerintah {{ $desa->nama_desa }}.</li>
-                        <li><strong>Hak Subjek Data:</strong> Anda berhak memperoleh informasi, memperbaiki, atau meminta penghapusan data pribadi Anda melalui kantor Pemerintah {{ $desa->nama_desa }}.</li>
+                        <li><strong>Tujuan Pemrosesan:</strong> Verifikasi identitas pemohon, pemeriksaan kelengkapan administrasi, dan penerbitan surat keterangan resmi oleh Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }}.</li>
+                        <li><strong>Kerahasiaan & Akses:</strong> Seluruh data dan dokumen yang diunggah bersifat rahasia, tidak dipublikasikan ke umum, dan hanya diakses oleh petugas pelayanan resmi Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }}.</li>
+                        <li><strong>Hak Subjek Data:</strong> Anda berhak memperoleh informasi, memperbaiki, atau meminta penghapusan data pribadi Anda melalui kantor Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }}.</li>
                     </ol>
                     <p class="text-emerald-700 font-semibold pt-1">
                         — Akhir pernyataan pemberitahuan data pribadi —
@@ -272,7 +272,7 @@
                            :disabled="!pdpScrolled || pdpCountdown > 0"
                            class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 disabled:opacity-40">
                     <span>
-                        Saya telah membaca seluruh pemberitahuan di atas dan memberikan <strong>persetujuan eksplisit</strong> kepada Pemerintah {{ $desa->nama_desa }} untuk memproses data serta dokumen pribadi saya sesuai tujuan layanan surat ini.
+                        Saya telah membaca seluruh pemberitahuan di atas dan memberikan <strong>persetujuan eksplisit</strong> kepada Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }} untuk memproses data serta dokumen pribadi saya sesuai tujuan layanan surat ini.
                     </span>
                 </label>
             </div>

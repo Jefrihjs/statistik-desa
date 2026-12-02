@@ -378,13 +378,13 @@
                         <div @scroll="checkUsulScroll($event.target)"
                              class="max-h-32 overflow-y-auto rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] text-slate-300 leading-relaxed space-y-2 pr-2">
                             <p>
-                                Sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, Pemerintah {{ $desa->nama_desa }} selaku Pengendali Data Pribadi menyampaikan informasi berikut:
+                                Sesuai <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>, Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }} selaku Pengendali Data Pribadi menyampaikan informasi berikut:
                             </p>
                             <ol class="list-decimal pl-4 space-y-1 text-slate-400">
                                 <li><strong>Jenis Data yang Dikumpulkan:</strong> Nama Lengkap, Nomor Induk Kependudukan (NIK), Nomor HP/WhatsApp, Alamat Dusun/RT, serta uraian dan foto usulan.</li>
                                 <li><strong>Tujuan Pemrosesan:</strong> Verifikasi keabsahan identitas warga pengusul, mencegah duplikasi atau penyalahgunaan partisipasi, serta tindak lanjut pembahasan dalam Musyawarah Desa (Musdes) dan penyusunan RKPDes.</li>
-                                <li><strong>Kerahasiaan & Penayangan:</strong> Data sensitif seperti <strong>NIK dan Nomor HP/WhatsApp tidak akan ditampilkan ke publik</strong> dan hanya dapat diakses oleh operator resmi Pemerintah {{ $desa->nama_desa }}. Hanya inisial tersamar pengusul (contoh: Jef*** Sia***), titik lokasi usulan, serta isi usulan yang ditayangkan setelah lolos moderasi.</li>
-                                <li><strong>Hak Subjek Data:</strong> Anda berhak meminta informasi, pembaruan, atau penghapusan data pribadi Anda melalui kantor Pemerintah {{ $desa->nama_desa }}.</li>
+                                <li><strong>Kerahasiaan & Penayangan:</strong> Data sensitif seperti <strong>NIK dan Nomor HP/WhatsApp tidak akan ditampilkan ke publik</strong> dan hanya dapat diakses oleh operator resmi Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }}. Hanya inisial tersamar pengusul (contoh: Jef*** Sia***), titik lokasi usulan, serta isi usulan yang ditayangkan setelah lolos moderasi.</li>
+                                <li><strong>Hak Subjek Data:</strong> Anda berhak meminta informasi, pembaruan, atau penghapusan data pribadi Anda melalui kantor Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }}.</li>
                             </ol>
                             <p class="text-emerald-400 font-semibold pt-1">
                                 — Akhir pernyataan pemberitahuan data pribadi —
@@ -398,7 +398,7 @@
                                    :disabled="!usulScrolled || usulCountdown > 0"
                                    class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 disabled:opacity-40">
                             <span>
-                                Saya telah membaca seluruh pemberitahuan di atas dan memberikan <strong>persetujuan eksplisit</strong> kepada Pemerintah {{ $desa->nama_desa }} untuk memproses data pribadi saya sesuai tujuan tersebut.
+                                Saya telah membaca seluruh pemberitahuan di atas dan memberikan <strong>persetujuan eksplisit</strong> kepada Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }} untuk memproses data pribadi saya sesuai tujuan tersebut.
                             </span>
                         </label>
                     </div>
@@ -456,7 +456,7 @@
                             <div @scroll="checkDukungScroll($event.target)"
                                  class="max-h-24 overflow-y-auto rounded-xl bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] text-slate-400 leading-relaxed space-y-1.5">
                                 <p>
-                                    Sesuai <strong>UU No. 27 Tahun 2022 (UU PDP)</strong>, Nama dan NIK Anda digunakan oleh Pemerintah {{ $desa->nama_desa }} semata-mata untuk memvalidasi keabsahan dukungan warga (1 NIK = 1 dukungan) dan tidak dipublikasikan ke umum.
+                                    Sesuai <strong>UU No. 27 Tahun 2022 (UU PDP)</strong>, Nama dan NIK Anda digunakan oleh Pemerintah {{ str_starts_with(strtolower(trim($desa->nama_desa)), "desa ") ? $desa->nama_desa : "Desa " . $desa->nama_desa }} semata-mata untuk memvalidasi keabsahan dukungan warga (1 NIK = 1 dukungan) dan tidak dipublikasikan ke umum.
                                 </p>
                                 <p class="text-emerald-400 font-semibold">
                                     — Akhir pernyataan persetujuan —

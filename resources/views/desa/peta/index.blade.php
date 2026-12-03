@@ -175,7 +175,7 @@
 
                 <div class="lg:col-span-7 space-y-5">
                     <div class="bg-white theme-bg-card rounded-3xl border border-slate-200 theme-border p-4 shadow-sm">
-                        <div id="adminMap" class="w-full h-80 rounded-2xl z-10"></div>
+                        <div id="adminMap" style="height: 360px; width: 100%;" class="rounded-2xl z-10"></div>
                     </div>
 
                     <div class="bg-white theme-bg-card rounded-3xl border border-slate-200 theme-border p-6 shadow-sm space-y-3">
@@ -292,7 +292,7 @@
 
                 <div class="lg:col-span-7 space-y-5">
                     <div class="bg-white theme-bg-card rounded-3xl border border-slate-200 theme-border p-4 shadow-sm">
-                        <div id="layerDrawMap" class="w-full h-96 rounded-2xl z-10"></div>
+                        <div id="layerDrawMap" style="height: 420px; width: 100%;" class="rounded-2xl z-10"></div>
                     </div>
 
                     <div class="bg-white theme-bg-card rounded-3xl border border-slate-200 theme-border p-6 shadow-sm space-y-3">
@@ -394,13 +394,13 @@
                 },
                 switchTab(target) {
                     this.tab = target;
-                    this.$nextTick(() => {
+                    setTimeout(() => {
                         if (target === 'titik' && this.map) this.map.invalidateSize();
                         if (target === 'layer') {
                             if (!this.drawMap) this.initDrawMap();
                             else this.drawMap.invalidateSize();
                         }
-                    });
+                    }, 150);
                 },
                 init() {
                     this.$nextTick(() => {

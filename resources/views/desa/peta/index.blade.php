@@ -220,9 +220,12 @@
             <!-- TAB 2: MULTI-LAYER BATAS WILAYAH (DESA / DUSUN / RT) -->
             <div x-show="tab === 'layer'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-white theme-bg-card rounded-3xl border border-slate-200 theme-border p-6 shadow-sm h-fit">
-                    <h2 class="text-sm font-black uppercase text-slate-800 theme-text-main pb-3 border-b border-slate-100 theme-border mb-4">
-                        + Tambah Layer Batas (Desa / Dusun / RT)
-                    </h2>
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 theme-border mb-4">
+                        <h2 class="text-sm font-black uppercase text-slate-800 theme-text-main"
+                            x-text="editLayerId ? '✏️ Edit Layer Batas Wilayah' : '+ Tambah Layer Batas (Desa / Dusun / RT)'"></h2>
+                        <button type="button" x-show="editLayerId" @click="resetLayerForm()"
+                                class="text-xs font-bold text-rose-500 cursor-pointer">Batal Edit</button>
+                    </div>
 
                     <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-3 text-[11px] text-cyan-700 dark:text-cyan-300 mb-4 space-y-1">
                         <p class="font-bold">Cara Membuat Batas Dusun atau RT:</p>
@@ -230,11 +233,15 @@
                         <p>2. Unggah file <strong>.geojson</strong> resmi (seperti file batas desa dari BIG).</p>
                     </div>
 
-                    <form action="{{ route('desa.peta.layer.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                    <form :action="editLayerId ? '{{ url('/desa/peta/layer') }}/' + editLayerId : '{{ route('desa.peta.layer.store') }}'"
+                          method="POST" enctype="multipart/form-data" class="space-y-3">
                         @csrf
+                        <template x-if="editLayerId">
+                            <input type="hidden" name="_method" value="PUT">
+                        </template>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Nama Layer Wilayah *</label>
-                            <input type="text" name="nama_layer" required
+                            <input type="text" name="nama_layer" x-model="layerForm.nama_layer" required
                                    placeholder="Contoh: Batas Desa Selinsing / Batas RT 001"
                                    class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3 py-2 text-xs">
                         </div>
@@ -242,7 +249,7 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Tingkat / Jenis *</label>
-                                <select name="jenis_layer" required
+                                <select name="jenis_layer" x-model="layerForm.jenis_layer" required
                                         class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3 py-2 text-xs">
                                     @foreach($jenisLayers as $jKey => $jLabel)
                                         <option value="{{ $jKey }}">{{ $jLabel }}</option>
@@ -252,12 +259,12 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Warna *</label>
-                                    <input type="color" name="warna" value="#10b981"
+                                    <input type="color" name="warna" x-model="layerForm.warna"
                                            class="h-9 w-full rounded-lg border border-slate-300 cursor-pointer">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Transparansi</label>
-                                    <input type="number" name="opacity" step="0.05" min="0.05" max="0.85" value="0.25"
+                                    <input type="number" name="opacity" x-model="layerForm.opacity" step="0.05" min="0.05" max="0.85"
                                            class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-2.5 py-2 text-xs">
                                 </div>
                             </div>
@@ -265,7 +272,7 @@
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 theme-text-main mb-1">Keterangan Wilayah (Opsional)</label>
-                            <textarea name="deskripsi" rows="2"
+                            <textarea name="deskripsi" x-model="layerForm.deskripsi" rows="2"
                                       placeholder="Contoh: Wilayah RT 001 Dusun I, jumlah 65 KK..."
                                       class="w-full rounded-xl border border-slate-300 theme-border theme-bg-main theme-text-main px-3 py-2 text-xs"></textarea>
                         </div>
@@ -285,7 +292,7 @@
 
                         <button type="submit"
                                 class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
-                            💾 Simpan Layer Batas Wilayah
+                            <span x-text="editLayerId ? '💾 Simpan Perubahan Layer' : '💾 Simpan Layer Batas Wilayah'"></span>
                         </button>
                     </form>
                 </div>
@@ -314,6 +321,8 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 shrink-0">
+                                    <button type="button" @click="startEditLayer(@js($lay))"
+                                            class="text-xs font-bold text-amber-500 hover:underline cursor-pointer">Edit</button>
                                     <form action="{{ route('desa.peta.layer.toggle', $lay->id) }}" method="POST">
                                         @csrf @method('PATCH')
                                         <button type="submit" class="text-xs font-bold text-indigo-400 hover:underline cursor-pointer">
@@ -380,10 +389,19 @@
             return {
                 tab: 'titik',
                 editId: null,
+                editLayerId: null,
                 map: null,
                 drawMap: null,
+                drawnItems: null,
                 marker: null,
                 drawnGeojson: '',
+                layerForm: {
+                    nama_layer: '',
+                    jenis_layer: 'dusun',
+                    warna: '#10b981',
+                    opacity: 0.25,
+                    deskripsi: ''
+                },
                 form: {
                     nama_lokasi: '',
                     kategori: 'pemerintahan',
@@ -458,7 +476,8 @@
                     if (allBounds.isValid()) this.drawMap.fitBounds(allBounds);
 
                     // Alat gambar poligon untuk Dusun/RT
-                    const drawnItems = new L.FeatureGroup();
+                    this.drawnItems = new L.FeatureGroup();
+                    const drawnItems = this.drawnItems;
                     this.drawMap.addLayer(drawnItems);
 
                     const drawControl = new L.Control.Draw({
@@ -506,6 +525,40 @@
                         alamat_dusun: '',
                         latitude: '{{ $wilayah->center_lat }}',
                         longitude: '{{ $wilayah->center_lng }}',
+                        deskripsi: ''
+                    };
+                },
+                startEditLayer(lay) {
+                    this.editLayerId = lay.id;
+                    this.drawnGeojson = '';
+                    this.layerForm = {
+                        nama_layer: lay.nama_layer || '',
+                        jenis_layer: lay.jenis_layer || 'dusun',
+                        warna: lay.warna || '#10b981',
+                        opacity: lay.opacity ?? 0.25,
+                        deskripsi: lay.deskripsi || ''
+                    };
+                    if (this.drawMap && this.drawnItems && lay.geojson_data) {
+                        this.drawnItems.clearLayers();
+                        const editable = L.geoJSON(lay.geojson_data, {
+                            style: { color: lay.warna || '#10b981', weight: 3 }
+                        });
+                        editable.eachLayer(l => this.drawnItems.addLayer(l));
+                        if (this.drawnItems.getBounds().isValid()) {
+                            this.drawMap.fitBounds(this.drawnItems.getBounds(), { padding: [30, 30] });
+                        }
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                resetLayerForm() {
+                    this.editLayerId = null;
+                    this.drawnGeojson = '';
+                    if (this.drawnItems) this.drawnItems.clearLayers();
+                    this.layerForm = {
+                        nama_layer: '',
+                        jenis_layer: 'dusun',
+                        warna: '#10b981',
+                        opacity: 0.25,
                         deskripsi: ''
                     };
                 }

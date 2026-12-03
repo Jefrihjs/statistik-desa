@@ -115,6 +115,56 @@ class PetaDesaController extends Controller
         return back()->with('success', 'Layer wilayah "' . $validated['nama_layer'] . '" berhasil disimpan.');
     }
 
+
+    public function updateLayer(Request $request, $id)
+    {
+        $desa = $this->getDesa();
+        $layer = PetaLayer::where('desa_id', $desa->id)->findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_layer' => 'required|string|max:255',
+            'jenis_layer' => 'required|string|max:50',
+            'deskripsi' => 'nullable|string|max:1000',
+            'warna' => 'required|string|max:20',
+            'opacity' => 'required|numeric|min:0.05|max:0.9',
+            'geojson_text' => 'nullable|string',
+            'geojson_file' => 'nullable|file|max:5120',
+        ]);
+
+        $dataUpdate = [
+            'nama_layer' => $validated['nama_layer'],
+            'jenis_layer' => $validated['jenis_layer'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'warna' => $validated['warna'],
+            'opacity' => $validated['opacity'],
+        ];
+
+        $rawJson = null;
+        if ($request->hasFile('geojson_file')) {
+            $rawJson = file_get_contents($request->file('geojson_file')->getRealPath());
+        } elseif (!empty($validated['geojson_text'])) {
+            $rawJson = $validated['geojson_text'];
+        }
+
+        if ($rawJson) {
+            $decoded = json_decode($rawJson, true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+                return back()->withErrors(['geojson_text' => 'Format GeoJSON tidak valid.']);
+            }
+            if (($decoded['type'] ?? '') === 'Feature') {
+                $decoded = [
+                    'type' => 'FeatureCollection',
+                    'features' => [$decoded],
+                ];
+            }
+            $dataUpdate['geojson_data'] = $decoded;
+        }
+
+        $layer->update($dataUpdate);
+
+        return back()->with('success', 'Layer wilayah "' . $validated['nama_layer'] . '" berhasil diperbarui.');
+    }
+
     public function toggleLayer($id)
     {
         $desa = $this->getDesa();$layer = PetaLayer::where('desa_id', $desa->id)->findOrFail($id);

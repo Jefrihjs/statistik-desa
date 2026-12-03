@@ -164,6 +164,7 @@ Route::middleware(['auth', 'role:desa'])->prefix('desa')->name('desa.')->group(f
     Route::get('/peta', [\App\Http\Controllers\Desa\PetaDesaController::class, 'index'])->name('peta.index');
     Route::post('/peta/wilayah', [\App\Http\Controllers\Desa\PetaDesaController::class, 'updateWilayah'])->name('peta.wilayah.update');
     Route::post('/peta/layer', [\App\Http\Controllers\Desa\PetaDesaController::class, 'storeLayer'])->name('peta.layer.store');
+    Route::put('/peta/layer/{id}', [\App\Http\Controllers\Desa\PetaDesaController::class, 'updateLayer'])->name('peta.layer.update');
     Route::patch('/peta/layer/{id}/toggle', [\App\Http\Controllers\Desa\PetaDesaController::class, 'toggleLayer'])->name('peta.layer.toggle');
     Route::delete('/peta/layer/{id}', [\App\Http\Controllers\Desa\PetaDesaController::class, 'destroyLayer'])->name('peta.layer.destroy');
     Route::post('/peta/lokasi', [\App\Http\Controllers\Desa\PetaDesaController::class, 'storeLokasi'])->name('peta.lokasi.store');

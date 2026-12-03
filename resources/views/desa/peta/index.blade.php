@@ -292,7 +292,7 @@
 
                         <button type="submit"
                                 class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
-                            <span x-text="editLayerId ? '💾 Simpan Perubahan Layer' : '💾 Simpan Layer Batas Wilayah'"></span>
+                            <span x-text="editLayerId ? '💾 Simpan Perubahan Layer' : '<span x-text="editLayerId ? '💾 Simpan Perubahan Layer' : '💾 Simpan Layer Batas Wilayah'"></span>'"></span>
                         </button>
                     </form>
                 </div>
@@ -525,6 +525,40 @@
                         alamat_dusun: '',
                         latitude: '{{ $wilayah->center_lat }}',
                         longitude: '{{ $wilayah->center_lng }}',
+                        deskripsi: ''
+                    };
+                },
+                startEditLayer(lay) {
+                    this.editLayerId = lay.id;
+                    this.drawnGeojson = '';
+                    this.layerForm = {
+                        nama_layer: lay.nama_layer || '',
+                        jenis_layer: lay.jenis_layer || 'dusun',
+                        warna: lay.warna || '#10b981',
+                        opacity: lay.opacity ?? 0.25,
+                        deskripsi: lay.deskripsi || ''
+                    };
+                    if (this.drawMap && this.drawnItems && lay.geojson_data) {
+                        this.drawnItems.clearLayers();
+                        const editable = L.geoJSON(lay.geojson_data, {
+                            style: { color: lay.warna || '#10b981', weight: 3 }
+                        });
+                        editable.eachLayer(l => this.drawnItems.addLayer(l));
+                        if (this.drawnItems.getBounds().isValid()) {
+                            this.drawMap.fitBounds(this.drawnItems.getBounds(), { padding: [30, 30] });
+                        }
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                resetLayerForm() {
+                    this.editLayerId = null;
+                    this.drawnGeojson = '';
+                    if (this.drawnItems) this.drawnItems.clearLayers();
+                    this.layerForm = {
+                        nama_layer: '',
+                        jenis_layer: 'dusun',
+                        warna: '#10b981',
+                        opacity: 0.25,
                         deskripsi: ''
                     };
                 },
